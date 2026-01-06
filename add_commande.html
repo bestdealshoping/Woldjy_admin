@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard | Rebel Nation Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{margin:0;font-family:Arial;background:#0e0e0e;color:#fff;padding:30px;}
+h1{color:#e63946;}
+button{padding:8px 12px;background:#e63946;color:#fff;border:none;border-radius:5px;cursor:pointer;margin:5px;}
+#notif{background:#f3722c;padding:10px;margin:10px 0;border-radius:5px;}
+canvas{background:#1c1c1c;border-radius:10px;margin-top:20px;padding:10px;}
+nav{background:#1c1c1c;padding:10px;margin-bottom:20px;}
+nav a{color:#fff;margin-right:15px;text-decoration:none;font-weight:bold;}
+</style>
+</head>
+<body>
+
+<h1>Bienvenue Admin!</h1>
+<div id="notif"></div>
+
+<nav>
+<a href="gestion_produit.html">Gestion Produit</a>
+<a href="gestion_commande.html">Gestion Commande</a>
+<a href="statistique.html">Statistique</a>
+</nav>
+
+<h2>Stock par Catégorie</h2>
+<canvas id="stockChart" width="400" height="200"></canvas>
+
+<h2>Nombre de Produits par Catégorie</h2>
+<canvas id="countChart" width="400" height="200"></canvas>
+
+<script>
+// Chaje produits
+const produits = JSON.parse(localStorage.getItem("rn_produits")||"[]");
+
+// Calcul stock total pa kategori
+const categories = ["fi","gason","tenis","accessoire"];
+let stockData = categories.map(cat=>produits.filter(p=>p.category===cat).reduce((sum,p)=>sum+p.stock,0));
+let countData = categories.map(cat=>produits.filter(p=>p.category===cat).length);
+
+// Notif stock prèske fini
+let lowStock = produits.filter(p=>p.stock>0 && p.stock<5);
+const notifDiv = document.getElementById("notif");
+if(lowStock.length>0){
+  notifDiv.innerHTML = "⚠ Stock prèske fini: " + lowStock.map(p=>p.name + " ("+p.stock+")").join(", ");
+}
+
+// Chart Stock
+const ctx = document.getElementById('stockChart').getContext('2d');
+new Chart(ctx,{
+  type:'bar',
+  data:{
+    labels:categories,
+    datasets:[{label:'Stock',data:stockData,backgroundColor:['#e63946','#f3722c','#ffb703','#8ac926']}]
+  },
+  options:{responsive:true,plugins:{legend:{display:false}}}
+});
+
+// Chart Count
+const ctx2 = document.getElementById('countChart').getContext('2d');
+new Chart(ctx2,{
+  type:'pie',
+  data:{
+    labels:categories,
+    datasets:[{label:'Nombre',data:countData,backgroundColor:['#e63946','#f3722c','#ffb703','#8ac926']}]
+  },
+  options:{responsive:true}
+});
+</script>
+
+</body>
+</html>

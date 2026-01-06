@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<title>Gestion Vente | Rebel Nation Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;font-family:Arial;background:#0e0e0e;color:#fff;padding:30px;}
+h1{color:#e63946;}
+table{width:100%;border-collapse:collapse;margin-top:20px;}
+th,td{border:1px solid #fff;padding:10px;text-align:center;}
+th{background:#1c1c1c;}
+input{width:60px;padding:5px;border-radius:5px;border:none;text-align:center;}
+button{padding:8px 12px;background:#e63946;color:#fff;border:none;border-radius:5px;cursor:pointer;margin:5px;}
+button:hover{background:#f3722c;}
+</style>
+</head>
+<body>
+
+<h1>Gestion Vente</h1>
+
+<button onclick="window.location.href='dashboard.html'">Retounen Dashboard</button>
+
+<table id="venteTable">
+<tr>
+<th>ID</th><th>Non</th><th>Kategori</th><th>Pri</th><th>Stock</th><th>Kantite</th><th>Action</th>
+</tr>
+</table>
+
+<script>
+// Chaje pwodwi pou vant
+function displayProduitsVente(){
+  const produits = JSON.parse(localStorage.getItem("rn_produits")||"[]");
+  const table = document.getElementById("venteTable");
+  table.innerHTML='<tr><th>ID</th><th>Non</th><th>Kategori</th><th>Pri</th><th>Stock</th><th>Kantite</th><th>Action</th></tr>';
+
+  produits.forEach(p=>{
+    let row = table.insertRow();
+    row.insertCell(0).innerText = p.id;
+    row.insertCell(1).innerText = p.name;
+    row.insertCell(2).innerText = p.category;
+    row.insertCell(3).innerText = p.price;
+    row.insertCell(4).innerText = p.stock;
+
+    let qtyCell = row.insertCell(5);
+    let qtyInput = document.createElement("input");
+    qtyInput.type="number"; qtyInput.min=1; qtyInput.max=p.stock; qtyInput.value=1;
+    qtyCell.appendChild(qtyInput);
+
+    let actionCell = row.insertCell(6);
+    let vendBtn = document.createElement("button");
+    vendBtn.innerText="Valider Vant";
+    vendBtn.onclick = ()=>{
+      validerVente(p.id, parseInt(qtyInput.value));
+    };
+    actionCell.appendChild(vendBtn);
+  });
+}
+
+// Fonksyon pou valide vant
+function validerVente(id, qty){
+  const produits = JSON.parse(localStorage.getItem("rn_produits")||"[]");
+  const index = produits.findIndex(p=>p.id===id);
+  if(index>=0){
+    if(produits[index].stock>=qty){
+      produits[index].stock -= qty; // redui stock otomatikman
+      localStorage.setItem("rn_produits",JSON.stringify(produits));
+      alert(`Vant valide! Stock nouvo: ${produits[index].stock}`);
+      displayProduitsVente();
+    }else{
+      alert('Pa gen stock ase pou kantite sa!');
+    }
+  }
+}
+
+// Chaje otomatikman
+displayProduitsVente();
+</script>
+
+</body>
+</html>

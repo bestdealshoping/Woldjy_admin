@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<title>Gestion Client | Rebel Nation Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body{margin:0;font-family:Arial;background:#0e0e0e;color:#fff;padding:30px}
+h1{color:#e63946}
+button{padding:8px 12px;background:#e63946;color:#fff;border:none;border-radius:5px;cursor:pointer;margin:5px}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #fff;padding:10px;text-align:center}
+th{background:#1c1c1c}
+</style>
+</head>
+<body>
+
+<h1>Gestion Client</h1>
+<button onclick="window.location.href='add_client.html'">Ajoute Nouvo Client</button>
+<button onclick="window.location.href='dashboard.html'">Retounen Dashboard</button>
+<button onclick="exportPDF()">Ekspòte PDF</button>
+
+<table id="clientTable">
+<tr>
+<th>ID</th><th>Non</th><th>Email</th><th>Telefon</th>
+</tr>
+</table>
+
+<script>
+function displayClients(){
+  var clients = JSON.parse(localStorage.getItem("rn_clients")||"[]");
+  var table=document.getElementById("clientTable");
+  table.innerHTML='<tr><th>ID</th><th>Non</th><th>Email</th><th>Telefon</th></tr>';
+  clients.forEach(c=>{
+    var row=table.insertRow();
+    row.insertCell(0).innerText=c.id;
+    row.insertCell(1).innerText=c.name;
+    row.insertCell(2).innerText=c.email;
+    row.insertCell(3).innerText=c.phone;
+  });
+}
+
+function exportPDF(){
+  var clients = JSON.parse(localStorage.getItem("rn_clients")||"[]");
+  if(clients.length===0){ alert("Pa gen kliyan pou ekspòte"); return; }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(16);
+  doc.text("Liste Clients - Rebel Nation Mode",10,15);
+
+  let startY=25;
+  clients.forEach(c=>{
+    let line=`ID: ${c.id} | Non: ${c.name} | Email: ${c.email} | Telefon: ${c.phone}`;
+    doc.text(line,10,startY);
+    startY+=10;
+  });
+
+  const today=new Date();
+  const filename=`Rebel_clients_${today.getFullYear()}${String(today.getMonth()+1).padStart(2,'0')}${String(today.getDate()).padStart(2,'0')}.pdf`;
+  doc.save(filename);
+  alert(`Fichye kreye avèk siksè! Li telechaje kòm: ${filename}`);
+}
+
+displayClients();
+</script>
+
+</body>
+</html>

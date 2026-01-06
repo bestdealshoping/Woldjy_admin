@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<title>Add Produit | Rebel Nation Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;font-family:Arial;background:#0e0e0e;color:#fff;padding:30px;}
+input,select{display:block;width:100%;padding:10px;margin:10px 0;border-radius:5px;border:none;}
+button{padding:12px 20px;background:#e63946;color:#fff;border:none;border-radius:5px;cursor:pointer;margin-top:10px;margin-right:5px;}
+</style>
+</head>
+<body>
+
+<h1>Ajoute Nouvo Produit</h1>
+
+<input type="text" id="name" placeholder="Non pwodwi">
+<select id="category">
+<option value="">Chwazi kategori</option>
+<option value="fi">Rad Fi</option>
+<option value="gason">Rad Gason</option>
+<option value="tenis">Tenis/Sandal</option>
+<option value="accessoire">Accessoire</option>
+</select>
+<input type="number" id="price" placeholder="Pri">
+<input type="text" id="color" placeholder="Koulè">
+<input type="number" id="stock" placeholder="Stock (kantite)">
+<input type="text" id="whatsapp" placeholder="WhatsApp link">
+
+<button onclick="saveProduit()">Sove</button>
+
+<script>
+function saveProduit(){
+  let produits = JSON.parse(localStorage.getItem("rn_produits")||"[]");
+  let name=document.getElementById("name").value;
+  let category=document.getElementById("category").value;
+  let price=document.getElementById("price").value;
+  let color=document.getElementById("color").value;
+  let stock=document.getElementById("stock").value;
+  let whatsapp=document.getElementById("whatsapp").value;
+
+  if(!name||!category||!price||!color||!stock||!whatsapp){ alert("Ranpli tout chan yo"); return; }
+
+  let id = produits.length>0 ? produits[produits.length-1].id+1 : 1;
+  produits.push({id,name,category,price,color,stock,whatsapp_link:whatsapp});
+  localStorage.setItem("rn_produits",JSON.stringify(produits));
+
+  alert("Pwodwi anrejistre avèk siksè!");
+  window.location.href="gestion_produit.html";
+}
+</script>
+
+</body>
+</html>

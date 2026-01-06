@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard | Rebel Nation Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{margin:0;font-family:Arial;background:#0e0e0e;color:#fff;}
+header{background:#1c1c1c;padding:15px;display:flex;align-items:center;justify-content:space-between;}
+header h1{color:#e63946;margin:0;font-size:20px;}
+header button{background:#e63946;border:none;color:#fff;padding:8px 12px;border-radius:5px;cursor:pointer;}
+
+#slideMenu{position:fixed;left:-220px;top:0;width:220px;height:100%;background:#222;overflow:auto;transition:0.3s;padding-top:50px;}
+#slideMenu a{padding:15px 20px;text-decoration:none;color:#fff;display:block;transition:0.2s;}
+#slideMenu a:hover{background:#e63946;}
+#main{margin-left:0;transition:margin-left .3s;padding:20px;}
+
+.button-group{display:flex;flex-wrap:wrap;justify-content:center;margin-bottom:40px;}
+.button-group button{margin:10px;padding:15px 20px;background:#e63946;border:none;border-radius:10px;color:#fff;font-weight:bold;cursor:pointer;transition:0.3s;}
+.button-group button:hover{background:#f3722c;}
+
+canvas{background:#1c1c1c;border-radius:10px;padding:20px;margin-bottom:40px;}
+.notification{background:#f3722c;color:#fff;padding:10px;border-radius:5px;margin-bottom:15px;text-align:center;font-weight:bold;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Bienvenue, <span id="adminName">Admin</span></h1>
+  <button onclick="toggleMenu()">☰ Menu</button>
+</header>
+
+<div id="slideMenu">
+  <a href="dashboard.html">Dashboard</a>
+  <a href="gestion_produit.html">Gestion Produit</a>
+  
+  <a href="gestion_commande.html">Gestion Commande</a>
+  
+  <a href="gestion_client.html">Gestion Client</a>
+  <a href="gestion_vente.html">Gestion Vente</a>
+  <a
+  
+  <a href="gestion_inventaire.html">Gestion Inventaire</a>
+  <a
+   href="statistique.html">Statistique</a>
+</div>
+
+<div id="main">
+
+  <!-- Notification stock prèske fini -->
+  <div class="notification" id="notifStock" style="display:none;"></div>
+
+  <div class="button-group">
+    <button onclick="window.location.href='gestion_produit.html'">Produit</button>
+    <button onclick="window.location.href='gestion_client.html'">Clients</button>
+    <button onclick="window.location.href='gestion_vente.html'">Ventes</button>
+    <button onclick="window.location.href='statistique.html'">Statistique</button>
+  </div>
+
+  <h2 style="text-align:center;color:#f1faee;">Stock pa Kategori</h2>
+  <canvas id="stockCategorie" width="400" height="200"></canvas>
+
+  <h2 style="text-align:center;color:#f1faee;">Produits pa Kategori</h2>
+  <canvas id="produitsCategorie" width="400" height="200"></canvas>
+
+</div>
+
+<script>
+function toggleMenu(){
+  const menu=document.getElementById("slideMenu");
+  const main=document.getElementById("main");
+  if(menu.style.left==='0px'){
+    menu.style.left='-220px';
+    main.style.marginLeft='0';
+  }else{
+    menu.style.left='0px';
+    main.style.marginLeft='220px';
+  }
+}
+
+// Chaje admin name
+const admin = JSON.parse(localStorage.getItem("rn_admin")||'{"name":"Celestin Woldjy Junior"}');
+document.getElementById("adminName").innerText = admin.name;
+
+// Chaje stats ak notif
+function loadStats(){
+  const produits = JSON.parse(localStorage.getItem("rn_produits")||"[]");
+  const categories=["fi","gason","tenis","accessoire"];
+  const notif=document.getElementById("notifStock");
+  let lowStockProducts=[];
+
+  // Check stock prèske fini
+  produits.forEach(p=>{
+    if(p.stock<5) lowStockProducts.push(`${p.name} (${p.stock})`);
+  });
+  if(lowStockProducts.length>0){
+    notif.style.display='block';
+    notif.innerText='Attention! Stock prèske fini: '+lowStockProducts.join(', ');
+  }else{
+    notif.style.display='none';
+  }
+
+  // Stock pa kategori
+  const stockParCategorie=categories.map(cat=>{
+    return produits.filter(p=>p.category===cat).reduce((sum,p)=>sum+parseInt(p.stock),0);
+  });
+
+  new Chart(document.getElementById('stockCategorie'), {
+    type:'pie',
+    data:{
+      labels:['Rad Fi','Rad Gason','Tenis/Sandal','Accessoire'],
+      datasets:[{data:stockParCategorie,backgroundColor:['#f94144','#f3722c','#f8961e','#90be6d']}]
+    },
+    options:{responsive:true}
+  });
+
+  // Produits pa kategori
+  const produitsParCategorie=categories.map(cat=>{
+    return produits.filter(p=>p.category===cat).length;
+  });
+
+  new Chart(document.getElementById('produitsCategorie'), {
+    type:'bar',
+    data:{
+      labels:['Rad Fi','Rad Gason','Tenis/Sandal','Accessoire'],
+      datasets:[{
+        label:'Nombre de Produits',
+        data:produitsParCategorie,
+        backgroundColor:['#f94144','#f3722c','#f8961e','#90be6d']
+      }]
+    },
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}
+  });
+}
+
+loadStats();
+</script>
+
+</body>
+</html>

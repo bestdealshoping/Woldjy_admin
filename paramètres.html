@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<title>Paramètres Admin | Rebel Nation Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;font-family:Arial;background:#0e0e0e;color:#fff;padding:30px;}
+h1{color:#e63946;}
+table{width:100%;border-collapse:collapse;margin-top:20px;}
+th,td{border:1px solid #fff;padding:10px;text-align:center;}
+th{background:#1c1c1c;}
+button{padding:8px 12px;background:#e63946;color:#fff;border:none;border-radius:5px;cursor:pointer;margin:5px;}
+button:hover{background:#f3722c;}
+</style>
+</head>
+<body>
+
+<h1>Paramètres Admin</h1>
+<button onclick="window.location.href='dashboard.html'">Retounen Dashboard</button>
+<button onclick="addAdmin()">Ajoute Nouvo Admin</button>
+
+<table id="adminTable">
+<tr>
+<th>ID</th><th>Nom</th><th>Email</th><th>Modifier</th><th>Efase</th>
+</tr>
+</table>
+
+<script>
+// Chaje admin
+function displayAdmins(){
+  let admins = JSON.parse(localStorage.getItem("rn_admins")||'[]');
+  const table = document.getElementById("adminTable");
+  table.innerHTML='<tr><th>ID</th><th>Nom</th><th>Email</th><th>Modifier</th><th>Efase</th></tr>';
+
+  admins.forEach(a=>{
+    let row=table.insertRow();
+    row.insertCell(0).innerText=a.id;
+    row.insertCell(1).innerText=a.name;
+    row.insertCell(2).innerText=a.email;
+
+    // Modifier
+    let modCell=row.insertCell(3);
+    let modBtn=document.createElement("button");
+    modBtn.innerText="Modifier";
+    modBtn.onclick=()=>modifierAdmin(a.id);
+    modCell.appendChild(modBtn);
+
+    // Efase
+    let delCell=row.insertCell(4);
+    let delBtn=document.createElement("button");
+    delBtn.innerText="Efase";
+    delBtn.onclick=()=>efaseAdmin(a.id);
+    delCell.appendChild(delBtn);
+  });
+}
+
+// Ajouter admin
+function addAdmin(){
+  let admins = JSON.parse(localStorage.getItem("rn_admins")||'[]');
+  let name=prompt("Non Admin:");
+  let email=prompt("Email Admin:");
+  if(!name||!email){alert("Ranpli tout chan yo"); return;}
+  let id = admins.length>0?admins[admins.length-1].id+1:1;
+  admins.push({id,name,email});
+  localStorage.setItem("rn_admins",JSON.stringify(admins));
+  displayAdmins();
+}
+
+// Modifier admin
+function modifierAdmin(id){
+  let admins = JSON.parse(localStorage.getItem("rn_admins")||'[]');
+  const index = admins.findIndex(a=>a.id===id);
+  if(index>=0){
+    let a = admins[index];
+    let newName=prompt("Non Admin:",a.name)||a.name;
+    let newEmail=prompt("Email Admin:",a.email)||a.email;
+    admins[index]={...a,name:newName,email:newEmail};
+    localStorage.setItem("rn_admins",JSON.stringify(admins));
+    displayAdmins();
+  }
+}
+
+// Efase admin
+function efaseAdmin(id){
+  if(confirm("Eske ou vle efase admin sa?")){
+    let admins = JSON.parse(localStorage.getItem("rn_admins")||'[]');
+    admins = admins.filter(a=>a.id!==id);
+    localStorage.setItem("rn_admins",JSON.stringify(admins));
+    displayAdmins();
+  }
+}
+
+// Chaje otomatikman
+displayAdmins();
+</script>
+
+</body>
+</html>

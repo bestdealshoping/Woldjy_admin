@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<title>Gestion Inventaire | Rebel Nation Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body{margin:0;font-family:Arial;background:#121212;color:#fff;padding:20px;}
+h1{color:#e63946;margin-bottom:10px;}
+button{padding:8px 12px;background:#e63946;color:#fff;border:none;border-radius:5px;cursor:pointer;margin:5px;}
+table{width:100%;border-collapse:collapse;margin-top:20px;}
+th,td{border:1px solid #fff;padding:10px;text-align:center;}
+th{background:#272727;}
+</style>
+</head>
+<body>
+
+<h1>Gestion Inventaire</h1>
+<button onclick="window.location.href='dashboard.html'">Retounen Dashboard</button>
+<button onclick="ajouterProduit()">Ajouter Produit</button>
+<button onclick="exportPDF()">Exporter PDF</button>
+
+<table id="inventaireTable">
+<tr>
+<th>Nom Produit</th>
+<th>Stock</th>
+<th>Prix Achat/unité</th>
+<th>Prix Vann/unité</th>
+<th>Benefis Potentiel</th>
+<th>Modifier</th>
+</tr>
+</table>
+
+<script>
+// Charger produits
+let produits = JSON.parse(localStorage.getItem("rn_produits")||"[]");
+
+// Affiche table inventaire
+function displayInventaire(){
+  const table = document.getElementById("inventaireTable");
+  table.innerHTML='<tr><th>Nom Produit</th><th>Stock</th><th>Prix Achat/unité</th><th>Prix Vann/unité</th><th>Benefis Potentiel</th><th>Modifier</th></tr>';
+
+  produits.forEach(p=>{
+    const row = table.insertRow();
+    row.insertCell(0).innerText = p.name;
+    row.insertCell(1).innerText = p.stock;
+    row.insertCell(2).innerText = p.cost||0;
+    row.insertCell(3).innerText = p.price;
+    const benefPot = ((p.price - (p.cost||0)) * p.stock).toFixed(2);
+    row.insertCell(4).innerText = "$ "+benefPot;
+
+    const btnCell = row.insertCell(5);
+    const btn = document.createElement("button");
+    btn.innerText = "Modifier";
+    btn.onclick = ()=>{
+      const newStock = parseInt(prompt("Stock:", p.stock))||p.stock;
+      const newCost = parseFloat(prompt("Prix Achat/unité:", p.cost))||p.cost;
+      const newPrice = parseFloat(prompt("Prix Vann/unité:", p.price))||p.price;
+      p.stock = newStock;
+      p.cost = newCost;
+      p.price = newPrice;
+      const index = produits.findIndex(pr=>pr.id===p.id);
+      produits[index] = p;
+      localStorage.setItem("rn_produits",JSON.stringify(produits));
+      displayInventaire();
+    };
+    btnCell.appendChild(btn);
+  });
+}
+
+// Ajouter nouvo produit
+function ajouterProduit(){
+  const name = prompt("Non pwodwi:");
+  if(!name) return;
+  const stock = parseInt(prompt("Kantite nan stock:"))||0;
+  const cost = parseFloat(prompt("Pri achte chak inite:"))||0;
+  const price = parseFloat(prompt("Pri vann chak inite:"))||cost;
+  const id = produits.length>0?produits[produits.length-1].id+1:1;
+  produits.push({id,name,stock,cost,price,sold:0});
+  localStorage.setItem("rn_produits",JSON.stringify(produits));
+  displayInventaire();
+}
+
+// Export PDF
+function exportPDF(){
+  if(produits.length===0){ alert("Pa gen pwodwi pou ekspòte"); return;}
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(16);
+  doc.text("Inventaire - Rebel Nation Mode", 10, 15);
+  let startY=25;
+  produits.forEach(p=>{
+    const benefPot = ((p.price - (p.cost||0)) * p.stock).toFixed(2);
+    let line = `${p.name} | Stock: ${p.stock} | Prix Achat: ${p.cost} | Prix Vann: ${p.price} | Benefis Potentiel: $${benefPot}`;
+    doc.text(line,10,startY);
+    startY+=10;
+  });
+  doc.save("inventaire.pdf");
+}
+
+displayInventaire();
+</script>
+
+</body>
+</html>

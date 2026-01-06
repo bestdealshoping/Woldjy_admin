@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<title>Add Vente | Rebel Nation Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;font-family:Arial;background:#0e0e0e;color:#fff;padding:30px}
+input,select{display:block;width:100%;padding:10px;margin:10px 0;border-radius:5px;border:none}
+button{padding:12px 20px;background:#e63946;color:#fff;border:none;border-radius:5px;cursor:pointer;margin-top:10px;margin-right:5px}
+</style>
+</head>
+<body>
+
+<h1>Ajoute Nouvo Vente</h1>
+
+<select id="produit">
+<option value="">Chwazi pwodwi</option>
+</select>
+
+<select id="client">
+<option value="">Chwazi kliyan</option>
+</select>
+
+<input type="number" id="quantite" placeholder="Kantite">
+
+<button onclick="saveVente()">Sove</button>
+
+<script>
+function loadOptions(){
+  const produits = JSON.parse(localStorage.getItem("rn_produits")||"[]");
+  const clients = JSON.parse(localStorage.getItem("rn_clients")||"[]");
+
+  const produitSelect=document.getElementById("produit");
+  produits.forEach(p=>{
+    const opt=document.createElement("option");
+    opt.value=p.id;
+    opt.text=`${p.name} (${p.price} HTG) | Stock: ${p.stock}`;
+    produitSelect.add(opt);
+  });
+
+  const clientSelect=document.getElementById("client");
+  clients.forEach(c=>{
+    const opt=document.createElement("option");
+    opt.value=c.id;
+    opt.text=c.name;
+    clientSelect.add(opt);
+  });
+}
+
+function saveVente(){
+  const ventes = JSON.parse(localStorage.getItem("rn_ventes")||"[]");
+  const produits = JSON.parse(localStorage.getItem("rn_produits")||"[]");
+  const clients = JSON.parse(localStorage.getItem("rn_clients")||"[]");
+
+  const produitId=document.getElementById("produit").value;
+  const clientId=document.getElementById("client").value;
+  const quantite=parseInt(document.getElementById("quantite").value);
+
+  if(!produitId || !clientId || !quantite || quantite<=0){
+    alert("Ranpli tout chan yo avèk valè valid"); return;
+  }
+
+  const produit=produits.find(p=>p.id==produitId);
+  const client=clients.find(c=>c.id==clientId);
+
+  if(quantite>produit.stock){
+    alert(`Stock pwodwi a limite: ${produit.stock}`); return;
+  }
+
+  const total=quantite*parseFloat(produit.price);
+  const id=ventes.length>0?ventes[ventes.length-1].id+1:1;
+
+  ventes.push({id,produit:produit.name,client:client.name,quantite,total});
+  localStorage.setItem("rn_ventes",JSON.stringify(ventes));
+
+  // Mizajou stock
+  produit.stock -= quantite;
+  localStorage.setItem("rn_produits",JSON.stringify(produits));
+
+  alert("Vant anrejistre avèk siksè!");
+  window.location.href="gestion_vente.html";
+}
+
+loadOptions();
+</script>
+
+</body>
+</html>

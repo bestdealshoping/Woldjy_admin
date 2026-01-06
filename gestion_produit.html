@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<title>Gestion Produit | Rebel Nation Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body{margin:0;font-family:Arial;background:#0e0e0e;color:#fff;padding:30px;}
+h1{color:#e63946;}
+button{padding:8px 12px;background:#e63946;color:#fff;border:none;border-radius:5px;cursor:pointer;margin:5px;}
+table{width:100%;border-collapse:collapse;margin-top:20px;}
+th,td{border:1px solid #fff;padding:10px;text-align:center;}
+th{background:#1c1c1c;}
+</style>
+</head>
+<body>
+
+<h1>Gestion Produit</h1>
+<button onclick="window.location.href='add_produit.html'">Ajoute Nouvo Produit</button>
+<button onclick="exportPDF()">Ekspòte PDF</button>
+<button onclick="window.location.href='dashboard.html'">Retounen Dashboard</button>
+
+<table id="produitTable">
+<tr><th>ID</th><th>Non</th><th>Kategori</th><th>Pri</th><th>Koulè</th><th>Stock</th><th>Modifier</th><th>Efase</th></tr>
+</table>
+
+<script>
+// Chaje lis produits
+function displayProduits(){
+  let produits = JSON.parse(localStorage.getItem("rn_produits")||"[]");
+  const table = document.getElementById("produitTable");
+  table.innerHTML='<tr><th>ID</th><th>Non</th><th>Kategori</th><th>Pri</th><th>Koulè</th><th>Stock</th><th>Modifier</th><th>Efase</th></tr>';
+
+  produits.forEach(p=>{
+    let row = table.insertRow();
+    row.insertCell(0).innerText=p.id;
+    row.insertCell(1).innerText=p.name;
+    row.insertCell(2).innerText=p.category;
+    row.insertCell(3).innerText=p.price;
+    row.insertCell(4).innerText=p.color;
+    row.insertCell(5).innerText=p.stock;
+
+    // Modifier
+    let modCell=row.insertCell(6);
+    let modBtn=document.createElement("button");
+    modBtn.innerText="Modifier";
+    modBtn.onclick=()=>modifierProduit(p.id);
+    modCell.appendChild(modBtn);
+
+    // Efase
+    let delCell=row.insertCell(7);
+    let delBtn=document.createElement("button");
+    delBtn.innerText="Efase";
+    delBtn.onclick=()=>efaseProduit(p.id);
+    delCell.appendChild(delBtn);
+  });
+}
+
+function modifierProduit(id){
+  let produits = JSON.parse(localStorage.getItem("rn_produits")||"[]");
+  const index = produits.findIndex(p=>p.id===id);
+  if(index>=0){
+    let p = produits[index];
+    let newName=prompt("Non:",p.name)||p.name;
+    let newCategory=prompt("Kategori:",p.category)||p.category;
+    let newPrice=prompt("Pri:",p.price)||p.price;
+    let newColor=prompt("Koulè:",p.color)||p.color;
+    let newStock=prompt("Stock:",p.stock)||p.stock;
+    produits[index]={...p,name:newName,category:newCategory,price:newPrice,color:newColor,stock:newStock};
+    localStorage.setItem("rn_produits",JSON.stringify(produits));
+    displayProduits();
+  }
+}
+
+function efaseProduit(id){
+  if(confirm("Eske ou vle efase pwodwi sa?")){
+    let produits = JSON.parse(localStorage.getItem("rn_produits")||"[]");
+    produits = produits.filter(p=>p.id!==id);
+    localStorage.setItem("rn_produits",JSON.stringify(produits));
+    displayProduits();
+  }
+}
+
+// Export PDF
+function exportPDF(){
+  let produits = JSON.parse(localStorage.getItem("rn_produits")||"[]");
+  if(produits.length===0){ alert("Pa gen pwodwi pou ekspòte"); return; }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(16);
+  doc.text("Liste Pwodwi - Rebel Nation Mode", 10, 15);
+  let startY = 25;
+  produits.forEach(p=>{
+    let line = `ID: ${p.id} | Non: ${p.name} | Kategori: ${p.category} | Pri: ${p.price} | Koulè: ${p.color} | Stock: ${p.stock}`;
+    doc.text(line,10,startY); startY+=10;
+  });
+  doc.save("liste_produits.pdf");
+}
+
+displayProduits();
+</script>
+
+</body>
+</html>

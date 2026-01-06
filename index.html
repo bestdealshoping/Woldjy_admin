@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<title>Login Admin | Rebel Nation Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;font-family:Arial;background:#0e0e0e;color:#fff;display:flex;justify-content:center;align-items:center;height:100vh}
+.container{background:#1c1c1c;padding:30px;border-radius:8px;width:320px;text-align:center}
+input{width:100%;padding:10px;margin-top:12px;border:none;border-radius:5px}
+button{width:100%;padding:12px;margin-top:15px;background:#e63946;color:#fff;font-weight:bold;border:none;border-radius:5px;cursor:pointer}
+p{margin-top:15px;font-size:0.9em}
+a{color:#e63946;text-decoration:none;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Login Admin</h2>
+<input type="email" id="email" placeholder="Email Admin">
+<input type="password" id="password" placeholder="Modpas Admin">
+<button onclick="loginAdmin()">Konekte</button>
+<p>Pa gen kont? <a href="register_admin.html">Enskri</a></p>
+</div>
+
+<script>
+function loginAdmin(){
+  var email=document.getElementById("email").value;
+  var password=document.getElementById("password").value;
+  if(email===""||password===""){ alert("Ranpli tout chan yo"); return; }
+
+  var admins=JSON.parse(localStorage.getItem("rn_admins")||"[]");
+  var found=admins.find(a=>a.email===email && a.password===password);
+
+  if(found){
+    localStorage.setItem("admin_name", found.name);
+    localStorage.setItem("admin_email", found.email);
+    alert("Login avèk siksè 👌");
+    window.location.href="dashboard.html";
+  } else{ alert("Email oswa modpas enkòrèk"); }
+}
+</script>
+</body>
+</html>

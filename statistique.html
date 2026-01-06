@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<title>Statistique | Rebel Nation Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#121212;
+  color:#fff;
+  padding:20px;
+}
+h1{color:#e63946;margin-bottom:10px;}
+button{
+  padding:10px 15px;
+  background:#e63946;
+  color:#fff;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+  margin-bottom:20px;
+}
+#alerts{
+  background:#f3722c;
+  padding:10px;
+  border-radius:5px;
+  margin-bottom:15px;
+}
+.summary{
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+.card{
+  background:#1c1c1c;
+  padding:15px;
+  border-radius:10px;
+  flex:1 1 200px;
+  margin:10px;
+  text-align:center;
+}
+.card h3{margin:5px 0;color:#fff;}
+.card p{margin:0;font-size:18px;color:#f1faee;}
+canvas{background:#1c1c1c;border-radius:10px;margin-top:20px;padding:10px;}
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:20px;
+  background:#1c1c1c;
+  border-radius:10px;
+  overflow:hidden;
+}
+th,td{
+  border:1px solid #fff;
+  padding:10px;
+  text-align:center;
+}
+th{background:#272727;}
+</style>
+</head>
+<body>
+
+<h1>Statistique Produit</h1>
+<button onclick="window.location.href='dashboard.html'">Retounen Dashboard</button>
+
+<div id="alerts"></div>
+
+<div class="summary">
+  <div class="card">
+    <h3>Total Produits</h3>
+    <p id="totalProducts">0</p>
+  </div>
+  <div class="card">
+    <h3>Stock Total</h3>
+    <p id="totalStock">0</p>
+  </div>
+  
+  <div class="card">
+  <h3>Revenu Total</h3>
+  <p id="totalRevenue">0</p>
+</div>
+  <div class="card">
+    <h3>Produits Stock <5</h3>
+    <p id="lowStockCount">0</p>
+  </div>
+</div>
+
+<h2>Résumé par Catégorie</h2>
+<table>
+<thead>
+<tr>
+<th>Catégorie</th>
+<th>Nombre de Produits</th>
+<th>Stock Total</th>
+<th>Produits Stock <5</th>
+</tr>
+</thead>
+<tbody id="categoryTable">
+</tbody>
+</table>
+
+<h2>Stock par Catégorie (Bar Chart)</h2>
+<canvas id="stockChart" width="400" height="200"></canvas>
+
+<h2>Nombre de Produits par Catégorie (Pie Chart)</h2>
+<canvas id="countChart" width="400" height="200"></canvas>
+
+<script>
+const produits = JSON.parse(localStorage.getItem("rn_produits")||"[]");
+const categories = ["fi","gason","tenis","accessoire"];
+const categoryLabels = ["Rad Fi","Rad Gason","Tenis/Sandal","Accessoire"];
+
+// Statistiques generales
+const totalProducts = produits.length;
+const totalStock = produits.reduce((sum,p)=>sum+p.stock,0);
+const lowStockProducts = produits.filter(p=>p.stock>0 && p.stock<5);
+
+// Alerts stock faible
+const alertsDiv = document.getElementById("alerts");
+if(lowStockProducts.length>0){
+  alertsDiv.innerHTML = "⚠ Produits Stock <5: "+ lowStockProducts.map(p=>p.name + " ("+p.stock+")").join(", ");
+}
+
+// Résumé par catégorie
+const tbody = document.getElementById("categoryTable");
+categories.forEach((cat,i)=>{
+  const catProducts = produits.filter(p=>p.category===cat);
+  const nb = catProducts.length;
+  const stock = catProducts.reduce((s,p)=>s+p.stock,0);
+  const low = catProducts.filter(p=>p.stock>0 && p.stock<5).length;
+  const row = tbody.insertRow();
+  row.insertCell(0).innerText = categoryLabels[i];
+  row.insertCell(1).innerText = nb;
+  row.insertCell(2).innerText = stock;
+  row.insertCell(3).innerText = low;
+});
+
+// Remplir cartes
+document.getElementById("totalProducts").innerText = totalProducts;
+document.getElementById("totalStock").innerText = totalStock;
+document.getElementById("lowStockCount").innerText = lowStockProducts.length;
+
+// Charts
+const stockData = categories.map(cat=>produits.filter(p=>p.category===cat).reduce((sum,p)=>sum+p.stock,0));
+const countData = categories.map(cat=>produits.filter(p=>p.category===cat).length);
+
+const ctx = document.getElementById('stockChart').getContext('2d');
+new Chart(ctx,{
+  type:'bar',
+  data:{
+    labels:categoryLabels,
+    datasets:[{label:'Stock',data:stockData,backgroundColor:['#e63946','#f3722c','#ffb703','#8ac926']}]
+  },
+  options:{responsive:true,plugins:{legend:{display:false}}}
+});
+
+const ctx2 = document.getElementById('countChart').getContext('2d');
+new Chart(ctx2,{
+  type:'pie',
+  data:{
+    labels:categoryLabels,
+    datasets:[{label:'Nombre',data:countData,backgroundColor:['#e63946','#f3722c','#ffb703','#8ac926']}]
+  },
+  options:{responsive:true}
+});
+
+const totalRevenue = produits.reduce((sum,p)=>
+    sum + (p.price * (p.sold || 0)), 0
+);
+document.getElementById("totalRevenue").innerText = "$ " + totalRevenue.toFixed(2);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<title>Gestion Commande | Rebel Nation Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body{margin:0;font-family:Arial;background:#0e0e0e;color:#fff;padding:30px;}
+h1{color:#e63946;}
+table{width:100%;border-collapse:collapse;margin-top:20px;}
+th,td{border:1px solid #fff;padding:10px;text-align:center;}
+th{background:#1c1c1c;}
+button{padding:8px 12px;background:#e63946;color:#fff;border:none;border-radius:5px;cursor:pointer;margin:5px;}
+button:hover{background:#f3722c;}
+</style>
+</head>
+<body>
+
+<h1>Gestion Commande</h1>
+
+<button onclick="window.location.href='dashboard.html'">Retounen Dashboard</button>
+<button onclick="window.location.href='add_commande.html'">Nouvo Kòmand</button>
+<button onclick="exportPDF()">Ekspòte PDF</button>
+
+<table id="commandeTable">
+<tr>
+<th>ID</th><th>Kliyan</th><th>Produit</th><th>Kantite</th><th>Pri Total</th><th>Whatsapp</th></tr>
+</table>
+
+<script>
+// Chaje lis kòmand
+function displayCommandes(){
+  const commandes = JSON.parse(localStorage.getItem("rn_commandes")||"[]");
+  const table = document.getElementById("commandeTable");
+  table.innerHTML='<tr><th>ID</th><th>Kliyan</th><th>Produit</th><th>Kantite</th><th>Pri Total</th><th>Whatsapp</th></tr>';
+
+  commandes.forEach(c=>{
+    let row = table.insertRow();
+    row.insertCell(0).innerText = c.id;
+    row.insertCell(1).innerText = c.clientName;
+    row.insertCell(2).innerText = c.produitName;
+    row.insertCell(3).innerText = c.quantity;
+    row.insertCell(4).innerText = c.totalPrice;
+    row.insertCell(5).innerText = c.whatsapp;
+  });
+}
+
+// Ekspòte PDF ak jsPDF
+function exportPDF(){
+  const commandes = JSON.parse(localStorage.getItem("rn_commandes")||"[]");
+  if(commandes.length===0){ alert("Pa gen kòmand pou ekspòte"); return; }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(16);
+  doc.text("Liste Kòmand - Rebel Nation Mode", 10, 15);
+
+  let startY = 25;
+  commandes.forEach(c=>{
+    let line = `ID: ${c.id} | Kliyan: ${c.clientName} | Produit: ${c.produitName} | Kantite: ${c.quantity} | Pri Total: ${c.totalPrice} | Whatsapp: ${c.whatsapp}`;
+    doc.text(line, 10, startY);
+    startY += 10;
+  });
+
+  doc.save("liste_commandes.pdf");
+}
+
+// Chaje otomatikman
+displayCommandes();
+</script>
+
+</body>
+</html>

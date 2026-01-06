@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<title>Ajoute Client | Rebel Nation Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;font-family:Arial;background:#0e0e0e;color:#fff;padding:30px}
+input{display:block;width:100%;padding:10px;margin:10px 0;border-radius:5px;border:none}
+button{padding:12px 20px;background:#e63946;color:#fff;border:none;border-radius:5px;cursor:pointer;margin-top:10px;margin-right:5px}
+</style>
+</head>
+<body>
+
+<h1>Ajoute Nouvo Client</h1>
+
+<input type="text" id="name" placeholder="Non kliyan">
+<input type="email" id="email" placeholder="Email">
+<input type="text" id="telephone" placeholder="Telefon">
+
+<button onclick="saveClient()">Sove</button>
+
+<script>
+function saveClient(){
+  var clients = JSON.parse(localStorage.getItem("rn_clients")||"[]");
+
+  var name=document.getElementById("name").value;
+  var email=document.getElementById("email").value;
+  var telephone=document.getElementById("telephone").value;
+
+  if(!name || !email || !telephone){
+    alert("Ranpli tout chan yo"); 
+    return;
+  }
+
+  var id = clients.length > 0 ? clients[clients.length-1].id + 1 : 1;
+
+  clients.push({id,name,email,telephone});
+  localStorage.setItem("rn_clients", JSON.stringify(clients));
+
+  alert("Kliyan anrejistre avèk siksè!");
+  window.location.href = "gestion_client.html"; // Redireksyon otomatik
+}
+</script>
+
+</body>
+</html>
